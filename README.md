@@ -1,5 +1,9 @@
 # AgentAtlas
 
+[![npm version](https://img.shields.io/npm/v/@senthil-sekar/agentatlas?logo=npm&label=npm)](https://www.npmjs.com/package/@senthil-sekar/agentatlas)
+[![Publish to npm](https://github.com/senthil-sekar/agent-atlas/actions/workflows/publish.yml/badge.svg)](https://github.com/senthil-sekar/agent-atlas/actions/workflows/publish.yml)
+[![CI](https://github.com/senthil-sekar/agent-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/senthil-sekar/agent-atlas/actions/workflows/ci.yml)
+
 **AgentAtlas maps how your services connect and hands that map to AI agents, so they understand your whole system before they touch it.**
 
 AI coding agents see one repo, one folder, or one file at a time. They don't know which services call which, who consumes a message, or what breaks downstream. AgentAtlas builds that map from what you already have (code, compose files, Bicep, OpenAPI specs, and OpenTelemetry traces) and gives it to agents three ways:
