@@ -2,7 +2,7 @@
   "mcpServers": {
     "agentatlas": {
       "command": "npx",
-      "args": ["-y", "agentatlas@0.1", "mcp", "--dir", "${CLAUDE_PROJECT_DIR}"]
+      "args": ["-y", "@senthil-sekar/agentatlas@0.3", "mcp", "--dir", "${CLAUDE_PROJECT_DIR}"]
     }
   }
 }
