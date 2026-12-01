@@ -8,7 +8,7 @@
 
 <img src="docs/images/agentatlas-card.png" alt="AgentAtlas: give your AI agents a map of your system. A change to POST /v1/premiums on rating-engine can break quote-api, gateway, and apim." width="880">
 
-AI coding agents see one repo, one folder, or one file at a time. They don't know which services call which, who consumes a message, or what breaks downstream. AgentAtlas builds that map from what you already have (code, compose files, Bicep, OpenAPI specs, and OpenTelemetry traces) and gives it to agents three ways:
+AI coding agents like Claude Code and Cursor can search a whole codebase, but they only see the folders you open, and they have to work out again in every session how your services connect. Some of that lives outside the application code: queue wiring, infrastructure files, config, and what runs in production. It is easy to miss, and slow to rebuild every time. AgentAtlas builds that map once from what you already have (code, compose files, Bicep, OpenAPI specs, and OpenTelemetry traces) and gives it to agents three ways:
 
 | Output | For |
 |---|---|
