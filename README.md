@@ -6,6 +6,8 @@
 
 **AgentAtlas maps how your services connect and hands that map to AI agents, so they understand your whole system before they touch it.**
 
+<img src="docs/images/agentatlas-card.png" alt="AgentAtlas: give your AI agents a map of your system. A change to POST /v1/premiums on rating-engine can break quote-api, gateway, and apim." width="880">
+
 AI coding agents see one repo, one folder, or one file at a time. They don't know which services call which, who consumes a message, or what breaks downstream. AgentAtlas builds that map from what you already have (code, compose files, Bicep, OpenAPI specs, and OpenTelemetry traces) and gives it to agents three ways:
 
 | Output | For |
