@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — 2026-12-01
+
+### Fixes
+- `agentatlas --version` and the MCP server now report the real package version. They read a hardcoded `0.1.0`, so 0.3.0 identified itself as 0.1.0
+- The Claude Code plugin's MCP server now launches `@senthil-sekar/agentatlas@0.3`. It still pointed at the unpublished unscoped `agentatlas@0.1`, so it could not start
+- Update the transitive `cross-spawn` dependency (7.0.6 → 7.1.2) to clear GHSA-ghv9-86vm-4v8m, a Windows command-injection advisory. AgentAtlas only uses the MCP SDK's stdio server transport, which doesn't spawn processes, so it was not reachable from this package
+
+### Packaging
+- The package is published as `@senthil-sekar/agentatlas` (the unscoped name was never published); install and `npx` examples are updated. The `agentatlas` command name is unchanged
+- The README shows npm version, publish, and CI status badges
+
 ## 0.3.0 — 2026-11-06
 
 ### Gate PRs on your own service-boundary rules
