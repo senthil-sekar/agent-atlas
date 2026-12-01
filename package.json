@@ -1,6 +1,9 @@
 {
-  "name": "agentatlas",
+  "name": "@senthil-sekar/agentatlas",
   "version": "0.3.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Maps how your services connect and hands that map to AI agents, as a SYSTEM.md, a YAML graph, and an MCP server.",
   "type": "module",
   "bin": {

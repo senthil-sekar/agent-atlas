@@ -13,9 +13,9 @@ AI coding agents see one repo, one folder, or one file at a time. They don't kno
 ## Quick start
 
 ```bash
-npx agentatlas init      # creates agentatlas.yaml
-npx agentatlas scan      # writes .agentatlas/atlas.yaml and SYSTEM.md
-npx agentatlas impact rating-engine
+npx @senthil-sekar/agentatlas init      # creates agentatlas.yaml
+npx @senthil-sekar/agentatlas scan      # writes .agentatlas/atlas.yaml and SYSTEM.md
+npx @senthil-sekar/agentatlas impact rating-engine
 ```
 
 ```text
@@ -69,7 +69,7 @@ Then run `/agentatlas:map` to scan, or ask things like "what breaks if I change 
 Or add only the MCP server:
 
 ```bash
-claude mcp add agentatlas -- npx -y agentatlas mcp
+claude mcp add agentatlas -- npx -y @senthil-sekar/agentatlas mcp
 ```
 
 ### Cursor, VS Code (Copilot), and other MCP clients
@@ -77,7 +77,7 @@ claude mcp add agentatlas -- npx -y agentatlas mcp
 ```json
 {
   "mcpServers": {
-    "agentatlas": { "command": "npx", "args": ["-y", "agentatlas", "mcp"] }
+    "agentatlas": { "command": "npx", "args": ["-y", "@senthil-sekar/agentatlas", "mcp"] }
   }
 }
 ```
@@ -193,7 +193,7 @@ flows:                                    # document key journeys by hand
 
 ```yaml
 - name: System map is up to date
-  run: npx -y agentatlas check
+  run: npx -y @senthil-sekar/agentatlas check
 ```
 
 `check` rescans and compares against the committed atlas. Nodes, edges, tech, and endpoints are compared; trace counts are not. The output lists what changed.
@@ -297,7 +297,7 @@ agentatlas validate   # exits 1 if either enabled rule finds a violation
 Both default to off — nothing changes until a team opts in. Wired into CI next to `check`, this is what actually gates a PR on your rules, not just a point-in-time report:
 
 ```yaml
-- run: npx -y agentatlas validate
+- run: npx -y @senthil-sekar/agentatlas validate
 ```
 
 ## Development
