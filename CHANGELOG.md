@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-03
 
 ### Compare the map with traces
 - New `agentatlas compare-traces` command: compares what code, config, and IaC declare with what traces show, using the sources each connection already records. It lists connections seen in traces but declared nowhere (exit 1) and declared connections from traced services that the traces never show (reported only). The README includes a weekly GitHub Actions job that fetches fresh traces and runs it
+
+### Docs and plugin
+- The README intro now says accurately what AI coding agents see: they can search a whole codebase, but only the folders they are given, and they rebuild the picture of how services connect in every session
+- The README shows a project card image
+- The Claude Code plugin now runs `@senthil-sekar/agentatlas@0.4`
 
 ## 0.3.1 — 2026-12-01
 
