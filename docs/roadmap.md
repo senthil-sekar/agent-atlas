@@ -99,6 +99,15 @@ service calls which, who consumes a message, what breaks downstream.
   a PR on a team's rules, catching a violation the moment it lands rather than only
   when someone remembers to re-run an ad hoc check against a point-in-time design doc.
 
+## After 0.3
+
+- **Compare the map with traces** (shipped): `agentatlas compare-traces` checks what
+  code, config, and IaC declare against what traces show. A connection seen in traces
+  but declared nowhere fails the command; a declared connection the traces never show
+  is only reported, since missing traffic in a sample is weak evidence. Run on a
+  schedule after `fetch-traces`, it keeps the map honest about production, which the
+  in-PR `check` can't see.
+
 ## Next
 
-Nothing queued. Every item planned through 0.3 and "Later" has shipped.
+Nothing queued.

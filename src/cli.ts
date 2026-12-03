@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { buildAtlas } from './build.js';
 import { CONFIG_FILE, ConfigError, initConfig, loadConfig, loadConfigFile } from './config.js';
 import { describeDoctor, diagnose } from './doctor.js';
-import { describeDrift, diffAtlas, hasDrift } from './drift.js';
+import { compareWithTraces, describeDrift, describeTraceComparison, diffAtlas, hasDrift } from './drift.js';
 import { AtlasGraph } from './graph.js';
 import { readAtlas, serializeAtlas, writeOutputs } from './io.js';
 import { runStdioServer } from './mcp.js';
@@ -28,6 +28,7 @@ Commands
   init                     Create agentatlas.yaml in the target directory
   scan                     Scan code, config, IaC, and traces; write .agentatlas/atlas.yaml and SYSTEM.md
   check                    Fail (exit 1) if the committed atlas no longer matches the code
+  compare-traces           Compare the map with traces; exit 1 if traces show a connection nothing declares
   doctor                   Report what scanners could not resolve, with paste-ready fixes
   summary                  Print a system summary        [--level brief|standard|full] [--max-tokens N]
   show <id>                Show one service, store, topic, or external system
@@ -135,6 +136,11 @@ function main(argv: string[]): number | Promise<number> {
       const drift = diffAtlas(committed, buildAtlas(dir).atlas);
       console.log(describeDrift(drift));
       return hasDrift(drift) ? 1 : 0;
+    }
+    case 'compare-traces': {
+      const c = compareWithTraces(buildAtlas(dir).atlas);
+      console.log(describeTraceComparison(c));
+      return !c.traced.length || c.undeclared.length ? 1 : 0;
     }
     case 'doctor': {
       console.log(describeDoctor(diagnose(loadGraph().atlas)));

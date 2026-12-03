@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Compare the map with traces
+- New `agentatlas compare-traces` command: compares what code, config, and IaC declare with what traces show, using the sources each connection already records. It lists connections seen in traces but declared nowhere (exit 1) and declared connections from traced services that the traces never show (reported only). The README includes a weekly GitHub Actions job that fetches fresh traces and runs it
+
 ## 0.3.1 — 2026-12-01
 
 ### Fixes

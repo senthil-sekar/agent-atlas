@@ -62,3 +62,48 @@ export function describeDrift(d: Drift): string {
   lines.push('Run `agentatlas scan` and commit the result if these changes are intended.');
   return lines.join('\n');
 }
+
+/** Edge kinds traces can show. `depends` (compose `depends_on` and the like) is a start-up order, not runtime traffic. */
+const RUNTIME_KINDS: ReadonlySet<AtlasEdge['kind']> = new Set(['calls', 'publishes', 'consumes', 'stores']);
+
+export interface TraceComparison {
+  /** Node ids that appear in the traces at all. */
+  traced: string[];
+  /** Seen in traces, but no code, config, IaC, or manual entry declares it. */
+  undeclared: AtlasEdge[];
+  /**
+   * Declared, starting from a node the traces do cover, but never seen in them. Weaker evidence than
+   * `undeclared`: the connection may be unused, or just missing from this trace sample.
+   */
+  unseen: AtlasEdge[];
+  confirmed: AtlasEdge[];
+}
+
+/** Compare what code, config, and IaC declare with what traces show, using each edge's recorded sources. */
+export function compareWithTraces(atlas: Atlas): TraceComparison {
+  const seen = (sources: readonly string[]) => sources.includes('otel');
+  const traced = new Set(atlas.nodes.filter((n) => seen(n.sources)).map((n) => n.id));
+  const result: TraceComparison = { traced: [...traced], undeclared: [], unseen: [], confirmed: [] };
+  for (const e of atlas.edges) {
+    if (!RUNTIME_KINDS.has(e.kind)) continue;
+    const declared = e.sources.some((s) => s !== 'otel');
+    if (seen(e.sources)) (declared ? result.confirmed : result.undeclared).push(e);
+    else if (traced.has(e.from)) result.unseen.push(e);
+  }
+  return result;
+}
+
+export function describeTraceComparison(c: TraceComparison): string {
+  if (!c.traced.length) return 'No trace data in this scan, so there is nothing to compare. Add trace files (see `agentatlas fetch-traces`) and run again.';
+  const lines = [`Compared the map with traces (${c.traced.length} nodes seen in traces, ${c.confirmed.length} connections confirmed).`];
+  if (c.undeclared.length) {
+    lines.push('', `Seen in traces, but not declared in code, config, or IaC (${c.undeclared.length}):`,
+      ...c.undeclared.map((e) => `  + ${edgeKey(e)}`));
+  }
+  if (c.unseen.length) {
+    lines.push('', `Declared, but not seen in traces (${c.unseen.length}). It may be unused, or just not in this trace sample:`,
+      ...c.unseen.map((e) => `  ? ${edgeKey(e)}  (declared by ${e.sources.join(', ')})`));
+  }
+  if (!c.undeclared.length && !c.unseen.length) lines.push('Every traced connection is declared, and every declared connection from a traced node was seen.');
+  return lines.join('\n');
+}
