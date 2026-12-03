@@ -126,6 +126,7 @@ The server reads the committed `.agentatlas/atlas.yaml` and reloads it when it c
 agentatlas init                     Create agentatlas.yaml
 agentatlas scan [--dry-run]         Write .agentatlas/atlas.yaml and SYSTEM.md
 agentatlas check                    Exit 1 if the committed atlas no longer matches the code
+agentatlas compare-traces           Compare the map with traces; exit 1 if traces show a connection nothing declares
 agentatlas doctor                   Report what scanners could not resolve, with paste-ready fixes
 agentatlas summary [--level L]      brief | standard | full   [--max-tokens N]
 agentatlas show <id>                One node in detail
@@ -233,6 +234,47 @@ agentatlas scan   # folds the new trace file into the atlas like any other
 ```
 
 Both are best-effort: Jaeger conversion assumes OpenTelemetry semantic-convention attributes (the common case behind an OTel Collector); Application Insights' free-text `dependencies.type` is mapped to the same vocabulary `otel` already understands, falling back to a plain outbound call for a type it doesn't recognize.
+
+## Compare the map with real traffic
+
+`check` keeps the map in step with the code: the map changes in the same PR as the code, so reviewers see both. What the repo can't show is what really runs in production. `compare-traces` compares the two, using what every connection records about where it was found:
+
+```bash
+agentatlas compare-traces
+```
+
+```text
+Compared the map with traces (9 nodes seen in traces, 8 connections confirmed).
+
+Declared, but not seen in traces (1). It may be unused, or just not in this trace sample:
+  ? quote-api -stores-> redis  (declared by dotnet, compose, bicep)
+```
+
+- **Seen in traces, but not declared** in code, config, or IaC: a real connection the map would otherwise miss. This fails the command (exit 1).
+- **Declared, but not seen in traces**: only reported, never a failure. It is checked only for services the traces cover, and missing traffic in a sample is weak evidence.
+- It also exits 1 when there is no trace data at all, so a broken trace fetch doesn't pass quietly.
+
+To run it on a schedule, fetch fresh traces first. This weekly job fails, and GitHub notifies you, when production shows a connection the map doesn't have:
+
+```yaml
+name: Compare map with traces
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # every Monday
+  workflow_dispatch:
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx -y @senthil-sekar/agentatlas fetch-traces --source appinsights --app-id ${{ vars.APPINSIGHTS_APP_ID }}
+        env:
+          APPLICATIONINSIGHTS_API_KEY: ${{ secrets.APPLICATIONINSIGHTS_API_KEY }}
+      - run: npx -y @senthil-sekar/agentatlas compare-traces | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash   # bash here sets pipefail, so the job still fails when compare-traces does
+```
 
 ## Example
 
