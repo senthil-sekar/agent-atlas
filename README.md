@@ -59,7 +59,23 @@ Commit `agentatlas.yaml`, `.agentatlas/atlas.yaml`, and `SYSTEM.md`. Run `agenta
 
 Every node and edge records which sources found it. When sources disagree, the manual config wins, then code, then IaC, then traces.
 
+## Explore the architecture
+
+Run `agentatlas view --out architecture.html` and open the file in a browser.
+Search by service name or kind and follow incoming or outgoing links. The
+viewer works offline and embeds the atlas, so share it only where you would
+share the original map.
+
+For a pull request, use `agentatlas review --base ../base --dir .` to compare
+two checkouts and see the upstream impact. See the [GitHub Actions example](docs/pr-review.md).
+
 ## Using it with agents
+
+From the repository you want to map, run `agentatlas setup codex` or
+`agentatlas setup claude`, then restart that client. Setup uses the installed
+client's MCP registration command. Codex registers the server in its user
+configuration, while Claude Code registers it locally for the current project.
+Run `agentatlas scan` to generate the map.
 
 ### Claude Code
 

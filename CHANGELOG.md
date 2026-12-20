@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — Unreleased
+
+- Added an offline architecture viewer with searchable nodes and clickable dependency links.
+- Added a Markdown architecture review comparing two revisions, with a GitHub Actions example for pull request comments.
+- Added MCP registration for Codex and Claude Code through the setup command.
+
 ## 0.5.0 — Unreleased
 
 - Kubernetes now recognizes bare service:port values in ADDR and ADDRESS settings when the target Service is declared. A secondary Service no longer renames a workload with its own matching Service.

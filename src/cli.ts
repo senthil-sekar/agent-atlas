@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -12,6 +13,8 @@ import { runStdioServer } from './mcp.js';
 import { defaultMergeName, emptyMergeConfig, loadMergeSources, mergeAtlases } from './merge.js';
 import { discoverRepos, loadWorkspaceSources } from './workspace.js';
 import { pack } from './pack.js';
+import { renderReview } from './render/review.js';
+import { renderView } from './render/view.js';
 import { flowDiagram, topologyDiagram } from './render/mermaid.js';
 import { describeContractImpact, describeFlow, describeImpact, describeNode, describePath, hopList, summary, type SummaryLevel } from './render/text.js';
 import { fetchApplicationInsightsTraces } from './traces/appinsights.js';
@@ -39,6 +42,9 @@ Commands
   path <from> <to>         How a request or message travels from <from> to <to>
   flow [id]                List flows, or show one       [--diagram]
   diagram                  Print a Mermaid diagram       [--focus id] [--depth N] [--out file]
+  view                     Export an offline architecture viewer [--out file]
+  review                   Compare fresh scans of two revisions [--base dir] [--out file]
+  setup <codex|claude>     Register the Agent Atlas MCP server with an installed client
   merge <dir...>           Combine several repos' committed atlases into one [--out dir] [--name] [--config file]
   workspace <dir>          Discover repos under <dir> and merge them into one [--out dir] [--name] [--config file]
   fetch-traces             Fetch traces from Jaeger or Application Insights, write OTLP JSON for \`scan\` to read
@@ -62,6 +68,7 @@ function main(argv: string[]): number | Promise<number> {
     args: argv,
     allowPositionals: true,
     options: {
+      base: { type: 'string' },
       dir: { type: 'string', default: '.' },
       depth: { type: 'string' },
       contract: { type: 'string' },
@@ -205,6 +212,28 @@ function main(argv: string[]): number | Promise<number> {
         console.log(`Wrote ${values.out}`);
       } else console.log(mermaid);
       return 0;
+    }
+    case 'view': {
+      const out = values.out ?? join(dir, 'agentatlas.html');
+      writeFileSync(out, renderView(loadGraph().atlas));
+      console.log(`Wrote ${out}`);
+      return 0;
+    }
+    case 'review': {
+      if (!values.base) throw new UsageError('review requires --base <checkout directory>');
+      const report = renderReview(buildAtlas(resolve(values.base)).atlas, buildAtlas(dir).atlas);
+      if (values.out) writeFileSync(values.out, report);
+      else process.stdout.write(report);
+      return 0;
+    }
+    case 'setup': {
+      const client = args[0];
+      if (client !== 'codex' && client !== 'claude') throw new UsageError('Usage: agentatlas setup <codex|claude>');
+      const options = client === 'claude' ? ['--scope', 'local'] : [];
+      const result = spawnSync(client, ['mcp', 'add', ...options, 'agentatlas', '--',
+        'npx', '-y', `@senthil-sekar/agentatlas@${VERSION}`, 'mcp'], { cwd: dir, stdio: 'inherit' });
+      if (result.error) throw new UsageError(`Could not run ${client}: ${result.error.message}`);
+      return result.status ?? 1;
     }
     case 'merge': {
       if (args.length < 2) throw new UsageError('Usage: agentatlas merge <dir1> <dir2> [...] --out <dir> [--name "System name"] [--config file]');

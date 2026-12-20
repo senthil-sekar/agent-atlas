@@ -114,6 +114,12 @@ service calls which, who consumes a message, what breaks downstream.
 - Kubernetes service:port address discovery and stable names for workloads exposed through multiple Services.
 - Paired context-size and answer accuracy pilot.
 
+## 0.6 — developer experience (in development)
+
+- Explore incoming and outgoing links in an offline architecture viewer.
+- Compare pull request revisions and identify upstream nodes to review.
+- Register the MCP server with Codex or Claude Code from the CLI.
+
 ## Next
 
 Repeat coding tasks with and without Atlas on unseen repositories.
