@@ -356,7 +356,7 @@ npm run build
 npm test
 ```
 
-Requires Node.js 20+. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/roadmap.md).
+Requires Node.js 20+. See [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](docs/roadmap.md) and the [dependency benchmark](bench/README.md).
 
 ## License
 

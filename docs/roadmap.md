@@ -108,6 +108,12 @@ service calls which, who consumes a message, what breaks downstream.
   schedule after `fetch-traces`, it keeps the map honest about production, which the
   in-PR `check` can't see.
 
+## 0.5 — validation (release candidate)
+
+- [Reproducible dependency benchmark](../bench/README.md) across three public demos.
+- Kubernetes service:port address discovery and stable names for workloads exposed through multiple Services.
+- Paired context-size and answer accuracy pilot.
+
 ## Next
 
-Nothing queued.
+Repeat coding tasks with and without Atlas on unseen repositories.

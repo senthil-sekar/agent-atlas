@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Unreleased
+
+- Kubernetes now recognizes bare service:port values in ADDR and ADDRESS settings when the target Service is declared. A secondary Service no longer renames a workload with its own matching Service.
+- Added a reproducible dependency benchmark and a paired Codex lookup trial. See bench/README.md for scope, exclusions and results.
+- Updated the Claude Code plugin commands to use the 0.5 package line.
+
 ## 0.4.0 — 2026-12-03
 
 ### Compare the map with traces

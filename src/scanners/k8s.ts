@@ -118,6 +118,7 @@ export const scanK8s: Scanner = (ctx) => {
     }
   }
 
+  const serviceIds = new Set(services.filter(s => !s.externalName).map(s => s.id));
   for (const w of workloads) {
     if (OBSERVABILITY.test(w.image.toLowerCase())) continue;
     const infra = imageHint(w.image);
@@ -133,6 +134,17 @@ export const scanK8s: Scanner = (ctx) => {
 
     if (infra) continue; // an infrastructure container's own config describes itself, not its dependencies
     const entries = [...w.configMaps.flatMap((name) => configMaps.get(name) ?? []), ...w.entries];
+    // Bare service:port addresses are common for RPC. Require a declared Service
+    // and avoid inferring a transport from the port alone.
+    for (const [key, value] of entries) {
+      if (!/(?:^|_)(?:ADDR|ADDRESS)$/i.test(key)) continue;
+      const match = /^([a-z0-9][a-z0-9-]*):(\d{1,5})$/.exec(value.trim());
+      if (!match || Number(match[2]) < 1 || Number(match[2]) > 65535) continue;
+      const to = normalizeId(match[1]!);
+      if (to !== w.id && serviceIds.has(to)) {
+        result.edges.push({ from: w.id, to, kind: 'calls', sources: ['k8s'] });
+      }
+    }
     const found = interpretSettings(entries.map(([k, v]) => [normalizeEnvKey(k), v]), {
       serviceId: w.id, source: 'k8s', isWorker: w.worker || /worker|processor|consumer|job/.test(w.id),
     });
@@ -147,7 +159,11 @@ export const scanK8s: Scanner = (ctx) => {
       continue;
     }
     const behind = workloads.find((w) => selects(svc.selector, w.labels));
-    if (behind && behind.id !== svc.id) result.aliases!.push([behind.id, svc.id]);
+    if (behind && behind.id !== svc.id) {
+      // Prefer the workload's matching Service over secondary exposure names.
+      const primary = services.some(s => s.id === behind.id && selects(s.selector, behind.labels));
+      result.aliases!.push(primary ? [svc.id, behind.id] : [behind.id, svc.id]);
+    }
   }
 
   for (const ingress of ingresses) {
