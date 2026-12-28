@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — 2026-12-28
+
+- Defined the 1.x compatibility promise for atlas files, configuration, the CLI, MCP, and package exports.
+- Added CLI and MCP compatibility checks to CI and recorded a cross-service coding pilot.
+- Updated the Claude Code plugin and PR workflow example to use the 1.0 release.
+
 ## 0.6.0 — 2026-12-28
 
 - Added an offline architecture viewer with searchable nodes and clickable dependency links.

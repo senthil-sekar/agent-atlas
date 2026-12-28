@@ -21,5 +21,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: node test/cli-contract.mjs
       # The committed example is checked into the repo; catch it drifting from its own source inputs.
       - run: node dist/cli.js check --dir examples/quote-to-bind

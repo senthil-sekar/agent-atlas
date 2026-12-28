@@ -28,6 +28,7 @@ Open the generated `SYSTEM.md`. Commit it alongside `agentatlas.yaml` and `.agen
 ## Documentation
 
 - [Architecture and reference](docs/architecture.md) covers scanners, agent setup, CLI commands, configuration, CI, and traces.
+- [Compatibility](docs/compatibility.md) describes the public interfaces supported in 1.x.
 - [Example system map](examples/quote-to-bind/SYSTEM.md) shows the generated output for a small insurance system.
 - [Roadmap](docs/roadmap.md) · [Benchmark](bench/README.md) · [Contributing](CONTRIBUTING.md)
 

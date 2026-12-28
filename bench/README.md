@@ -71,3 +71,25 @@ Codex reported 6,734 total tokens with the full map and 4,678 with the pack
 not establish coding speed, correctness on edits or improvement over unaided
 repository search. A follow-up should repeat blinded change tasks with and
 without Atlas and score passing tests, elapsed time and total tokens.
+
+## Cross-service coding pilot for 1.0
+
+The independent sample was [Docker Wordsmith](https://github.com/dockersamples/wordsmith/tree/23c61bba9a4c163e5011a7072cbdfd07128acec0)
+at commit `23c61bba9a4c163e5011a7072cbdfd07128acec0`. Create two clean checkouts at
+that revision. Run `agentatlas scan` in one checkout, then give each fresh Codex
+session the same task:
+
+> Implement this change in the public Wordsmith demo. Add a canonical GET /action endpoint to the API that returns a random verb from the existing verbs table using the existing response format. Keep GET /verb as a backward-compatible alias. Update the web client to request /words/action. Keep existing noun and adjective behavior. Make only the changes necessary in this checkout. If SYSTEM.md exists, read it before starting. Do not download dependencies or use external services.
+
+From the AgentAtlas repository, run `node bench/check-wordsmith.mjs <checkout>`
+on both completed checkouts. The evaluator checks the Java route declarations
+and executes the browser controller with a stub HTTP client. A live Java and
+PostgreSQL integration run remains outside this pilot.
+
+Both sessions produced identical Java and JavaScript patches and passed the
+evaluator. The scanner found three nodes and zero links. Wordsmith's two main
+connections are hard-coded in the Go dispatcher and JDBC URL, so the generated
+map gave the assisted session a service inventory. Codex reported 96,916 input
+tokens in the baseline and 135,545 with Atlas, including cached inputs. The
+assisted run used more input tokens in this pair. Repeat across more tasks and
+repositories before drawing conclusions about productivity.

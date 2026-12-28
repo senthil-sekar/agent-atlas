@@ -120,6 +120,12 @@ service calls which, who consumes a message, what breaks downstream.
 - Compare pull request revisions and identify upstream nodes to review.
 - Register the MCP server with Codex or Claude Code from the CLI.
 
+## 1.0 — stable public interfaces
+
+- Document the [compatibility promise](compatibility.md) and check the CLI and MCP contracts in CI.
+- Verify PR comment creation and updates with the documented workflow.
+- Run a [paired cross-service coding pilot](../bench/README.md#cross-service-coding-pilot-for-10) on Docker Wordsmith.
+
 ## Next
 
-Repeat coding tasks with and without Atlas on unseen repositories.
+Repeat the coding trials across more repositories and improve dependency discovery for hard-coded connections.
