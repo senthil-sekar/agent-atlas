@@ -1,0 +1,4 @@
+version: 1
+nodes:
+  - id: workflow-smoke-test
+    kind: external
