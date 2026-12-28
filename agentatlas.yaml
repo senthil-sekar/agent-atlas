@@ -1,4 +1,6 @@
 version: 1
+system:
+  name: Architecture review smoke test
 nodes:
   - id: workflow-smoke-test
     kind: external
