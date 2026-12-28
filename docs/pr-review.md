@@ -6,7 +6,7 @@ added and removed links, and other upstream nodes to review. Upstream traversal
 uses both snapshots and goes up to five hops, so removed links can still
 identify affected callers.
 
-After v0.6.0 is published, save this workflow as
+Save this workflow as
 `.github/workflows/architecture-review.yml`. It uses the same published scanner
 for both revisions and does not install or run application code from either
 checkout. Fork pull requests get a job summary. Same-repository pull requests

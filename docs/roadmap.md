@@ -108,13 +108,13 @@ service calls which, who consumes a message, what breaks downstream.
   schedule after `fetch-traces`, it keeps the map honest about production, which the
   in-PR `check` can't see.
 
-## 0.5 — validation (release candidate)
+## 0.5 — validation (shipped)
 
 - [Reproducible dependency benchmark](../bench/README.md) across three public demos.
 - Kubernetes service:port address discovery and stable names for workloads exposed through multiple Services.
 - Paired context-size and answer accuracy pilot.
 
-## 0.6 — developer experience (in development)
+## 0.6 — developer experience (shipped)
 
 - Explore incoming and outgoing links in an offline architecture viewer.
 - Compare pull request revisions and identify upstream nodes to review.
