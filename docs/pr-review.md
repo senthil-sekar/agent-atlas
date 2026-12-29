@@ -45,7 +45,7 @@ jobs:
           node-version: 22
       - name: Compare architecture
         run: |
-          npx --yes @senthil-sekar/agentatlas@1.0.0 review --base base --dir head --out atlas-review.md
+          npx --yes @senthil-sekar/agentatlas@1.0.1 review --base base --dir head --out atlas-review.md
           cat atlas-review.md >> "$GITHUB_STEP_SUMMARY"
       - name: Update architecture comment
         if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'

@@ -1,7 +1,7 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { type Message, emptyResult, normalizeId } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import type { Scanner } from './types.js';
 
 const NAME = /(^|[./-])asyncapi([.-][\w-]+)?\.(ya?ml|json)$/i;
@@ -21,7 +21,7 @@ export const scanAsyncApi: Scanner = (ctx) => {
   const result = emptyResult();
   for (const f of ctx.files.filter((f) => NAME.test(posix.basename(f)))) {
     let doc: any;
-    try { doc = parse(readText(join(ctx.root, f)) ?? ''); } catch { result.warnings!.push(`${f}: invalid AsyncAPI document`); continue; }
+    try { doc = parse(readProjectText(ctx.root, f) ?? ''); } catch { result.warnings!.push(`${f}: invalid AsyncAPI document`); continue; }
     if (!doc?.asyncapi || !doc.channels) continue;
 
     const byChannel = new Map<string, Message[]>();

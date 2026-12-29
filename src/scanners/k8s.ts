@@ -1,7 +1,7 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { parse, parseAllDocuments } from 'yaml';
 import { type AtlasNode, type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { flatten, readText } from '../util.js';
+import { flatten, readProjectText } from '../util.js';
 import { OBSERVABILITY, imageHint } from './compose.js';
 import { interpretSettings, normalizeEnvKey } from './settings.js';
 import type { Scanner } from './types.js';
@@ -53,19 +53,18 @@ export const scanK8s: Scanner = (ctx) => {
   const configMaps = new Map<string, Array<[string, string]>>();
 
   for (const f of ctx.files.filter((f) => /\.ya?ml$/i.test(f))) {
-    let text = readText(join(ctx.root, f));
+    let text = readProjectText(ctx.root, f);
     if (!text || !/^\s*apiVersion:/m.test(text)) continue;
-    if (text.includes('{{')) {
-      const chartDir = posix.dirname(posix.dirname(f)); // templates/<file>.yaml
-      let values: Record<string, unknown> = {};
-      try { values = parse(readText(join(ctx.root, chartDir, 'values.yaml')) ?? '') ?? {}; } catch { /* no usable values */ }
-      const chart = posix.basename(chartDir === '.' ? ctx.root : chartDir);
-      text = renderTemplate(text, values, chart);
-    }
-
     let docs: unknown[];
     try {
-      docs = parseAllDocuments(text).map((d) => d.toJS({ maxAliasCount: -1 }));
+      if (text.includes('{{')) {
+        const chartDir = posix.dirname(posix.dirname(f)); // templates/<file>.yaml
+        let values: Record<string, unknown> = {};
+        try { values = parse(readProjectText(ctx.root, chartDir, 'values.yaml') ?? '') ?? {}; } catch { /* no usable values */ }
+        const chart = posix.basename(chartDir === '.' ? ctx.root : chartDir);
+        text = renderTemplate(text, values, chart);
+      }
+      docs = parseAllDocuments(text).map((d) => d.toJS());
     } catch {
       result.warnings!.push(`${f}: could not parse as Kubernetes YAML`);
       continue;

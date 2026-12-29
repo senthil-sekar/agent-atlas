@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { readText, uniq } from '../util.js';
+import { readProjectText, uniq } from '../util.js';
 import type { Scanner } from './types.js';
 
 interface Hint { tech: string; kind?: NodeKind; messaging?: boolean }
@@ -76,7 +76,7 @@ export const scanPython: Scanner = (ctx) => {
   const projects: PyProject[] = [];
 
   for (const f of ctx.files.filter((f) => posix.basename(f) === 'pyproject.toml')) {
-    const text = readText(join(ctx.root, f));
+    const text = readProjectText(ctx.root, f);
     if (!text) continue;
     const dir = posix.dirname(f);
     const { name, deps } = parsePyproject(text);
@@ -85,7 +85,7 @@ export const scanPython: Scanner = (ctx) => {
   for (const f of ctx.files.filter((f) => posix.basename(f) === 'requirements.txt')) {
     const dir = posix.dirname(f);
     if (pyprojectDirs.has(dir)) continue; // pyproject.toml already claimed this module
-    const text = readText(join(ctx.root, f));
+    const text = readProjectText(ctx.root, f);
     if (!text) continue;
     const deps = uniq(text.split(/\r?\n/).map(depName).filter((d): d is string => !!d));
     projects.push({ dir, name: posix.basename(dir === '.' ? ctx.root : dir), deps });

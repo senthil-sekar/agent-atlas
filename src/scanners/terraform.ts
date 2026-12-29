@@ -1,6 +1,5 @@
-import { join } from 'node:path';
 import { COMPUTE_KINDS, type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import { interpretSettings, normalizeEnvKey } from './settings.js';
 import type { Scanner } from './types.js';
 
@@ -121,7 +120,7 @@ function envEntries(block: string): Array<[string, string]> {
 export const scanTerraform: Scanner = (ctx) => {
   const result = emptyResult();
   for (const f of ctx.files.filter((f) => f.endsWith('.tf'))) {
-    const text = readText(join(ctx.root, f)) ?? '';
+    const text = readProjectText(ctx.root, f) ?? '';
     for (const m of text.matchAll(/\bresource\s+"(\w+)"\s+"(\w+)"\s*\{/g)) {
       const type = m[1]!;
       const hint = TYPES[type];

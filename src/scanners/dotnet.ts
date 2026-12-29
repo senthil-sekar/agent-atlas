@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { type AtlasEdge, type AtlasNode, type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { flatten, parseLooseJson, readText, uniq } from '../util.js';
+import { flatten, parseLooseJson, readProjectText, uniq } from '../util.js';
 import { interpretSettings } from './settings.js';
 import type { Scanner } from './types.js';
 
@@ -59,7 +59,7 @@ interface Project {
 }
 
 function parseProject(root: string, rel: string): Project | undefined {
-  const text = readText(join(root, rel));
+  const text = readProjectText(root, rel);
   if (!text) return undefined;
   const props: Record<string, string> = {};
   for (const m of text.matchAll(/<(\w+)>([^<]*)<\/\1>/g)) props[m[1]!] = m[2]!.trim();
@@ -138,7 +138,7 @@ export const scanDotnet: Scanner = (ctx) => {
     // Settings: appsettings*.json in the project folder.
     const settingsFiles = ctx.files.filter((f) => posix.dirname(f) === p.dir && /^appsettings(\.[\w-]+)?\.json$/i.test(posix.basename(f)));
     const entries = settingsFiles.flatMap((f) => {
-      try { return flatten(parseLooseJson(readText(join(ctx.root, f)) ?? '{}')); }
+      try { return flatten(parseLooseJson(readProjectText(ctx.root, f) ?? '{}')); }
       catch { result.warnings!.push(`${f}: could not parse JSON`); return []; }
     });
     const messagingTech = hints.find((h) => h.messaging)?.tech;

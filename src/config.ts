@@ -3,7 +3,7 @@ import { basename, join, resolve } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { z } from 'zod';
 import { EDGE_KINDS, NODE_KINDS } from './model.js';
-import { readText } from './util.js';
+import { readProjectText, readText } from './util.js';
 
 export const CONFIG_FILE = 'agentatlas.yaml';
 export const OUTPUT_DIR = '.agentatlas';
@@ -99,8 +99,7 @@ export function parseConfigText(text: string, label = CONFIG_FILE): AtlasConfig 
 }
 
 export function loadConfig(dir: string): AtlasConfig {
-  const path = join(dir, CONFIG_FILE);
-  const text = readText(path);
+  const text = readProjectText(dir, CONFIG_FILE);
   if (text === undefined) {
     return configSchema.parse({ system: { name: basename(resolve(dir)) } });
   }

@@ -1,7 +1,7 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { flatten, readText, uniq } from '../util.js';
+import { flatten, readProjectText, uniq } from '../util.js';
 import { interpretSettings } from './settings.js';
 import type { Scanner } from './types.js';
 
@@ -63,7 +63,7 @@ function stripBlock(text: string, tag: string): string {
 }
 
 function parsePom(root: string, rel: string): JavaProject | undefined {
-  const text = readText(join(root, rel));
+  const text = readProjectText(root, rel);
   if (!text) return undefined;
   if (/<packaging>\s*pom\s*<\/packaging>/.test(text)) return undefined; // aggregator, no app code
   const withoutParent = stripBlock(text, 'parent');
@@ -80,10 +80,10 @@ function parsePom(root: string, rel: string): JavaProject | undefined {
 }
 
 function parseGradle(root: string, rel: string): JavaProject | undefined {
-  const text = readText(join(root, rel));
+  const text = readProjectText(root, rel);
   if (!text) return undefined;
   const dir = posix.dirname(rel);
-  const settings = readText(join(root, dir, 'settings.gradle')) ?? readText(join(root, dir, 'settings.gradle.kts'));
+  const settings = readProjectText(root, dir, 'settings.gradle') ?? readProjectText(root, dir, 'settings.gradle.kts');
   const name = settings?.match(/rootProject\.name\s*=\s*['"]([^'"]+)['"]/)?.[1] ?? posix.basename(dir === '.' ? root : dir);
   const deps: string[] = [];
   for (const m of text.matchAll(/\b(?:implementation|api|compile|runtimeOnly|compileOnly)\s*[(]?\s*['"]([\w.-]+):([\w.-]+)(?::[\w.\-+]+)?['"]/g)) {
@@ -101,7 +101,7 @@ const resolvePlaceholders = (value: string) => value.replace(/\$\{([^}:]+)(?::-?
 
 /** Read application.yml/.properties into canonical colon-separated keys. */
 function configEntries(root: string, rel: string): Array<[string, string]> {
-  const text = readText(join(root, rel));
+  const text = readProjectText(root, rel);
   if (!text) return [];
   const raw: Array<[string, string]> = [];
   if (/\.properties$/i.test(rel)) {
@@ -114,7 +114,7 @@ function configEntries(root: string, rel: string): Array<[string, string]> {
   } else {
     try {
       for (const doc of parseAllDocuments(text)) {            // Spring profiles are separate YAML documents
-        const value = doc.toJS({ maxAliasCount: -1 });
+        const value = doc.toJS();
         if (value && typeof value === 'object') raw.push(...flatten(value));
       }
     } catch { return []; }

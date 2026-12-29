@@ -1,8 +1,44 @@
+import { readFileSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { writeOutputs } from '../src/io.js';
 import { normalizeId } from '../src/model.js';
 import { bicepName } from '../src/scanners/bicep.js';
 import { classifyConnectionString, interpretSettings } from '../src/scanners/settings.js';
-import { flatten, globToRegExp, parseLooseJson } from '../src/util.js';
+import { flatten, globToRegExp, parseLooseJson, readProjectText, walk } from '../src/util.js';
+
+import { project } from './helpers.js';
+
+it('only discovers and reads regular files inside the project', () => {
+  const root = project({ 'source/settings.yaml': 'service: example' });
+  const outside = project({ 'settings.yaml': 'service: unrelated' });
+  symlinkSync(join(outside, 'settings.yaml'), join(root, 'linked.yaml'), 'file');
+  symlinkSync(outside, join(root, 'linked-dir'), 'junction');
+
+  expect(walk(root)).toEqual(['source/settings.yaml']);
+  expect(readProjectText(root, 'source/settings.yaml')).toBe('service: example');
+  expect(readProjectText(root, 'linked.yaml')).toBeUndefined();
+  expect(readProjectText(root, 'linked-dir/settings.yaml')).toBeUndefined();
+  expect(readProjectText(root, outside, 'settings.yaml')).toBeUndefined();
+});
+
+it('leaves symlinked scan output targets untouched', () => {
+  const root = project({});
+  const outside = project({ 'notes.md': 'keep this text' });
+  const target = join(outside, 'notes.md');
+  symlinkSync(target, join(root, 'SYSTEM.md'), 'file');
+  expect(() => writeOutputs(root, {
+    version: 1, system: { name: 'Example' }, nodes: [], edges: [], flows: [],
+  })).toThrow('Expected a regular file');
+  expect(readFileSync(target, 'utf8')).toBe('keep this text');
+});
+
+it('bounds config traversal while allowing shared YAML values', () => {
+  const shared = { host: 'service' };
+  expect(flatten({ a: shared, b: shared })).toEqual([['a:host', 'service'], ['b:host', 'service']]);
+  const deep = Array.from({ length: 101 }).reduce<object>(child => ({ child }), {});
+  expect(() => flatten(deep)).toThrow('Configuration exceeds traversal limits');
+});
 
 describe('normalizeId', () => {
   it.each([

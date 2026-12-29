@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { readText, uniq } from '../util.js';
+import { readProjectText, uniq } from '../util.js';
 import type { Scanner } from './types.js';
 
 const FRAMEWORKS: Array<[string, string, NodeKind]> = [
@@ -36,7 +36,7 @@ export const scanNode: Scanner = (ctx) => {
   const result = emptyResult();
   for (const f of ctx.files.filter((f) => posix.basename(f) === 'package.json')) {
     let pkg: any;
-    try { pkg = JSON.parse(readText(join(ctx.root, f)) ?? ''); } catch { continue; }
+    try { pkg = JSON.parse(readProjectText(ctx.root, f) ?? ''); } catch { continue; }
     const deps: Record<string, string> = { ...pkg.dependencies };
     const fw = FRAMEWORKS.find(([d]) => d in deps);
     if (!fw) continue;

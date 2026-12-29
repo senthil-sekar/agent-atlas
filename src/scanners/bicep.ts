@@ -1,6 +1,5 @@
-import { join } from 'node:path';
 import { COMPUTE_KINDS, type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import { interpretSettings, normalizeEnvKey } from './settings.js';
 import type { Scanner } from './types.js';
 
@@ -77,7 +76,7 @@ interface Declaration { type: string; block: string; id: string; kind: NodeKind 
 export const scanBicep: Scanner = (ctx) => {
   const result = emptyResult();
   for (const f of ctx.files.filter((f) => f.endsWith('.bicep'))) {
-    const text = readText(join(ctx.root, f)) ?? '';
+    const text = readProjectText(ctx.root, f) ?? '';
     const decls = [...text.matchAll(/^\s*resource\s+(\w+)\s+'([^'@]+)@[^']*'\s*(?:existing\s*)?=\s*/gm)];
     const idBySymbol = new Map<string, string>();
     const compute: Declaration[] = [];

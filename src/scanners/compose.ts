@@ -1,7 +1,7 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { type AtlasNode, type NodeKind, STORE_KINDS, MESSAGING_KINDS, emptyResult, normalizeId } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import { interpretSettings } from './settings.js';
 import type { Scanner } from './types.js';
 
@@ -43,7 +43,7 @@ export const scanCompose: Scanner = (ctx) => {
   const files = ctx.files.filter((f) => /^(docker-)?compose(\.[\w-]+)?\.ya?ml$/i.test(posix.basename(f)));
   for (const f of files) {
     let doc: any;
-    try { doc = parse(readText(join(ctx.root, f)) ?? ''); } catch { result.warnings!.push(`${f}: invalid YAML`); continue; }
+    try { doc = parse(readProjectText(ctx.root, f) ?? ''); } catch { result.warnings!.push(`${f}: invalid YAML`); continue; }
     const services: Record<string, any> = doc?.services ?? {};
     const base = posix.dirname(f);
     const ids = new Map(Object.keys(services).map((name) => [name, normalizeId(name)]));

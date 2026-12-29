@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-29
+
+- Updated Hono and Vite to address dependency advisories.
+- Restricted scanner input to regular project files, skipped symbolic links in scan inputs, and rejected symbolic links at generated output paths.
+- Restored YAML alias limits and bounded configuration traversal.
+
 ## 1.0.0 — 2026-12-28
 
 - Defined the 1.x compatibility promise for atlas files, configuration, the CLI, MCP, and package exports.

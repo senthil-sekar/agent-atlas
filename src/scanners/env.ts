@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { emptyResult } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import { interpretSettings, normalizeEnvKey } from './settings.js';
 import { isWorker, ownerOf, type Scanner } from './types.js';
 
@@ -33,7 +33,7 @@ export const scanEnv: Scanner = (ctx) => {
     // A root-level .env in a single-service repo belongs to that service.
     const owner = ownerOf(ctx, dir) ?? (ctx.codeNodes.length === 1 ? ctx.codeNodes[0] : undefined);
     if (!owner) continue;
-    const entries = parseEnvFile(readText(join(ctx.root, f)) ?? '')
+    const entries = parseEnvFile(readProjectText(ctx.root, f) ?? '')
       .map(([k, v]) => [normalizeEnvKey(k), v] as [string, string]);
     const found = interpretSettings(entries, { serviceId: owner.id, source: 'env', isWorker: isWorker(owner) });
     result.nodes.push(...found.nodes);

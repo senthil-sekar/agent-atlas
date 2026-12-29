@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { type Endpoint, emptyResult } from '../model.js';
-import { readText } from '../util.js';
+import { readProjectText } from '../util.js';
 import { ownerOf, type Scanner } from './types.js';
 
 /**
@@ -104,7 +104,7 @@ export const scanRoutes: Scanner = (ctx) => {
     if (!extractor) continue;
     const owner = ownerOf(ctx, posix.dirname(f));
     if (!owner) continue;
-    const text = readText(join(ctx.root, f));
+    const text = readProjectText(ctx.root, f);
     if (!text) continue;
     const endpoints = extractor(text);
     if (!endpoints.length) continue;

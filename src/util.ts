@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { readdirSync, readFileSync, realpathSync, lstatSync } from 'node:fs';
+import { join, relative, resolve, isAbsolute, sep } from 'node:path';
 
 export const DEFAULT_EXCLUDES = [
   '**/node_modules/**', '**/bin/**', '**/obj/**', '**/dist/**', '**/build/**', '**/.git/**',
@@ -42,10 +42,10 @@ export function walk(root: string, excludes: string[] = DEFAULT_EXCLUDES): strin
       const abs = join(dir, name);
       const rel = toPosix(relative(root, abs));
       let st;
-      try { st = statSync(abs); } catch { continue; }
+      try { st = lstatSync(abs); } catch { continue; }
       if (st.isDirectory()) {
         if (!matchesAny(`${rel}/`, ex)) visit(abs);
-      } else if (!matchesAny(rel, ex)) out.push(rel);
+      } else if (st.isFile() && !matchesAny(rel, ex)) out.push(rel);
     }
   };
   visit(root);
@@ -54,6 +54,20 @@ export function walk(root: string, excludes: string[] = DEFAULT_EXCLUDES): strin
 
 export function readText(path: string): string | undefined {
   try { return readFileSync(path, 'utf8').replace(/^\uFEFF/, ''); } catch { return undefined; }
+}
+
+/** Read a regular file below the project root without following repository symlinks. */
+export function readProjectText(root: string, ...parts: string[]): string | undefined {
+  try {
+    const base = realpathSync(root);
+    const file = resolve(base, ...parts);
+    const rel = relative(base, file);
+    if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return undefined;
+    if (realpathSync(file) !== file || !lstatSync(file).isFile()) return undefined;
+    return readText(file);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Parse JSON that may contain comments and trailing commas (appsettings.json style). */
@@ -78,12 +92,26 @@ export function parseLooseJson(text: string): unknown {
 
 /** Flatten nested objects into [colon:separated:key, stringValue] pairs. */
 export function flatten(value: unknown, prefix = ''): Array<[string, string]> {
-  if (value === null || value === undefined) return [];
-  if (typeof value !== 'object') return [[prefix, String(value)]];
   const out: Array<[string, string]> = [];
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    out.push(...flatten(v, prefix ? `${prefix}:${k}` : k));
-  }
+  const ancestors = new Set<object>();
+  let visited = 0;
+
+  const visit = (item: unknown, key: string, depth: number): void => {
+    if (++visited > 100_000 || depth > 100) throw new Error('Configuration exceeds traversal limits');
+    if (item === null || item === undefined) return;
+    if (typeof item !== 'object') {
+      out.push([key, String(item)]);
+      return;
+    }
+    if (ancestors.has(item)) throw new Error('Cyclic configuration value');
+    ancestors.add(item);
+    for (const [child, value] of Object.entries(item)) {
+      visit(value, key ? `${key}:${child}` : child, depth + 1);
+    }
+    ancestors.delete(item);
+  };
+
+  visit(value, prefix, 0);
   return out;
 }
 

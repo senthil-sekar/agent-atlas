@@ -1,6 +1,5 @@
-import { join } from 'node:path';
 import { type AtlasEdge, type Flow, type FlowStep, type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { globToRegExp, readText, uniq } from '../util.js';
+import { globToRegExp, readProjectText, uniq } from '../util.js';
 import type { Scanner } from './types.js';
 
 const KIND_NAMES: Record<string, number> = {
@@ -69,7 +68,7 @@ export const scanOtel: Scanner = (ctx) => {
 
   for (const f of files) {
     let doc: any;
-    try { doc = JSON.parse(readText(join(ctx.root, f)) ?? ''); } catch { continue; }
+    try { doc = JSON.parse(readProjectText(ctx.root, f) ?? ''); } catch { continue; }
     const spans = readSpans(doc);
     if (!spans.length) continue;
     const byId = new Map(spans.map((s) => [`${s.traceId}/${s.spanId}`, s]));

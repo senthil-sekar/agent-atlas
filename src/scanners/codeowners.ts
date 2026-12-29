@@ -1,6 +1,5 @@
-import { join } from 'node:path';
 import { emptyResult } from '../model.js';
-import { globToRegExp, readText } from '../util.js';
+import { globToRegExp, readProjectText } from '../util.js';
 import type { Scanner } from './types.js';
 
 /** Checked in GitHub's own priority order; only the first one found is used. */
@@ -40,7 +39,7 @@ export const scanCodeowners: Scanner = (ctx) => {
   const result = emptyResult();
   const file = LOCATIONS.find((loc) => ctx.files.includes(loc));
   if (!file) return result;
-  const rules = parseCodeowners(readText(join(ctx.root, file)) ?? '');
+  const rules = parseCodeowners(readProjectText(ctx.root, file) ?? '');
 
   for (const node of ctx.codeNodes) {
     if (node.repoPath === undefined) continue;

@@ -1,6 +1,6 @@
-import { join, posix } from 'node:path';
+import { posix } from 'node:path';
 import { type NodeKind, emptyResult, normalizeId } from '../model.js';
-import { readText, uniq } from '../util.js';
+import { readProjectText, uniq } from '../util.js';
 import type { Scanner } from './types.js';
 
 interface Hint { tech: string; kind?: NodeKind; messaging?: boolean }
@@ -53,7 +53,7 @@ function hintFor(mod: string): Hint | undefined {
 interface GoModule { dir: string; name: string; requires: string[] }
 
 function parseGoMod(root: string, rel: string): GoModule | undefined {
-  const text = readText(join(root, rel));
+  const text = readProjectText(root, rel);
   if (!text) return undefined;
   const name = text.match(/^module\s+(\S+)/m)?.[1] ?? posix.basename(posix.dirname(rel));
   const requires: string[] = [];
@@ -75,7 +75,7 @@ export const scanGo: Scanner = (ctx) => {
   const mainDirs = uniq(
     ctx.files
       .filter((f) => f.endsWith('.go'))
-      .filter((f) => /^package\s+main\b/m.test(readText(join(ctx.root, f)) ?? ''))
+      .filter((f) => /^package\s+main\b/m.test(readProjectText(ctx.root, f) ?? ''))
       .map((f) => posix.dirname(f)),
   );
 
